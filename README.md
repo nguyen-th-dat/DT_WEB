@@ -1,59 +1,210 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# DT WEB — Website bán hàng DT Group
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Dự án của Nhóm 1A sử dụng Laravel 12, PHP, Blade, HTML/CSS/JavaScript, Vite và Tailwind CSS.
 
-## About Laravel
+## Yêu cầu
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Git và Composer 2.
+- PHP từ 8.2, có các extension Laravel yêu cầu. Khi dùng SQLite cần bật `pdo_sqlite` và `sqlite3`.
+- Node.js: khuyến nghị bản 24 LTS. Vite 7 yêu cầu Node.js 20.19+ hoặc 22.12+ thuộc nhánh được hỗ trợ.
+- npm đi kèm Node.js.
+- MySQL/MariaDB nếu chọn cấu hình MySQL.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Trên Windows có thể dùng PHP và MySQL/MariaDB của XAMPP. Các lệnh dưới đây dùng **PowerShell**.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```powershell
+git --version
+php -v
+composer --version
+node -v
+npm.cmd --version
+```
 
-## Learning Laravel
+Nếu chưa nhận lệnh `php` và XAMPP nằm ở `C:\xampp`, thêm PHP vào PATH của cửa sổ PowerShell hiện tại:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```powershell
+$env:Path = "C:\xampp\php;" + $env:Path
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 1. Clone dự án
 
-## Laravel Sponsors
+Ví dụ lưu dự án tại `C:\xampp\htdocs\DT_WEB`:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```powershell
+cd "C:\xampp\htdocs"
+git clone https://github.com/VOVANNAM2812/DT_WEB.git
+cd DT_WEB
+```
 
-### Premium Partners
+Nếu đã clone, chỉ cần mở PowerShell trong `DT_WEB`. Không chạy lại `composer create-project` trong repo.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## 2. Cài thư viện PHP
 
-## Contributing
+Tại thư mục có file `artisan` và `composer.json`, chạy:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```powershell
+composer install
+```
 
-## Code of Conduct
+Composer cài thư viện theo `composer.lock` và tạo thư mục `vendor`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## 3. Tạo cấu hình môi trường
 
-## Security Vulnerabilities
+Trong lần cài đầu tiên:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```powershell
+Copy-Item .env.example .env
+php artisan key:generate
+```
 
-## License
+Nếu đã có `.env`, giữ cấu hình đang dùng; không chép đè hoặc tạo lại `APP_KEY` mỗi lần cập nhật code.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Mở `.env` và đặt:
+
+```dotenv
+APP_NAME="DT Group"
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:8000
+```
+
+Không đưa `.env`, mật khẩu hoặc khóa dịch vụ lên Git. Mỗi thành viên tự tạo `.env` từ `.env.example` trên máy của mình.
+
+## 4. Chuẩn bị database
+
+### Chạy khung dự án bằng SQLite mặc định
+
+Repo hiện có các migration mặc định của Laravel; `.env.example` dùng SQLite. Cách này dùng để chạy bản hiện tại ngay sau khi clone.
+
+Giữ các dòng sau trong `.env`:
+
+```dotenv
+DB_CONNECTION=sqlite
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+```
+
+Tạo file database nếu chưa có, sau đó tạo bảng:
+
+```powershell
+if (!(Test-Path "database/database.sqlite")) {
+    New-Item -ItemType File -Path "database/database.sqlite" | Out-Null
+}
+php artisan config:clear
+php artisan migrate
+```
+
+Cách này không cần bật MySQL hoặc Apache khi chạy Laravel bằng `php artisan serve`.
+
+### Khi chuyển sang MySQL của nhóm
+
+1. Bật **MySQL** trong XAMPP. Nếu dùng phpMyAdmin, bật thêm **Apache** và mở [phpMyAdmin](http://localhost/phpmyadmin).
+2. Tạo database riêng, ví dụ `dt_web`, với bảng mã `utf8mb4`.
+3. Thay các dòng tương ứng trong `.env`:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=dt_web
+DB_USERNAME=root
+DB_PASSWORD=
+
+SESSION_DRIVER=file
+CACHE_STORE=file
+QUEUE_CONNECTION=sync
+```
+
+`DB_PASSWORD` chỉ để trống nếu tài khoản MySQL cục bộ chưa đặt mật khẩu. Điền cổng, tài khoản và mật khẩu đúng theo máy của bạn.
+
+```powershell
+php artisan config:clear
+php artisan db:show
+```
+
+
+## 5. Cài thư viện giao diện
+
+```powershell
+npm.cmd install
+```
+
+Lưu `package-lock.json` lên Git sau khi cài để các thành viên thống nhất phiên bản thư viện. Khi repo có file khóa này, có thể dùng `npm.cmd ci` để cài đúng các phiên bản đã khóa.
+
+## 6. Chạy dự án
+
+Mở **hai cửa sổ PowerShell**, đều tại thư mục dự án.
+
+**Cửa sổ 1 — Laravel:**
+
+```powershell
+cd "C:\xampp\htdocs\DT_WEB"
+php artisan serve
+```
+
+**Cửa sổ 2 — Vite:**
+
+```powershell
+cd "C:\xampp\htdocs\DT_WEB"
+npm.cmd run dev
+```
+
+Mở **http://127.0.0.1:8000**. Bản hiện tại hiển thị trang chào Laravel mặc định. Giữ hai cửa sổ đang chạy; nhấn `Ctrl+C` trong từng cửa sổ để dừng.
+
+Nếu Laravel chọn cổng khác, mở địa chỉ được in trong terminal. Địa chỉ Vite thường dùng cổng 5173 để phục vụ tài nguyên; địa chỉ website là địa chỉ Laravel.
+
+Để chạy với tài nguyên đã build, thay bước chạy Vite bằng:
+
+```powershell
+npm.cmd run build
+```
+
+Build thành công thì chạy `php artisan serve`, không cần giữ `npm.cmd run dev`. Khi sửa CSS/JavaScript, chạy lại build hoặc quay về chế độ dev.
+
+## Cập nhật sau khi lấy code mới
+
+Lưu hoặc commit công việc của mình trước khi kéo code. Tại nhánh cần cập nhật:
+
+```powershell
+git pull
+composer install
+npm.cmd install
+php artisan config:clear
+```
+
+Đối chiếu `.env.example` nếu có cấu hình mới và cập nhật `.env` thủ công. Chỉ chạy migration mới sau khi kiểm tra thay đổi database và thống nhất với người phụ trách backend.
+
+## Lỗi thường gặp
+
+| Lỗi | Cách xử lý |
+| --- | --- |
+| Không tìm thấy `vendor/autoload.php` | Chạy `composer install` trong thư mục dự án. |
+| `No application encryption key has been specified` | Kiểm tra đã có `.env`; với bản cài mới, chạy `php artisan key:generate`. |
+| SQLite báo `could not find driver` | Dùng `php --ini` để tìm đúng `php.ini`; bật `pdo_sqlite` và `sqlite3`, rồi khởi động lại tiến trình PHP đang chạy. |
+| `no such table: sessions` hoặc thiếu bảng cache | Với SQLite mặc định, chạy `php artisan migrate`; với MySQL dùng cấu hình file ở trên, chạy `php artisan config:clear`. |
+| MySQL báo `Connection refused` | Kiểm tra dịch vụ MySQL đã chạy và `DB_HOST`, `DB_PORT` đúng. |
+| MySQL báo `Access denied` hoặc `Unknown database` | Kiểm tra tài khoản/mật khẩu và tên database trong `.env`. |
+| Không tìm thấy Vite manifest hoặc thiếu CSS | Chạy `npm.cmd install`, rồi `npm.cmd run dev` hoặc `npm.cmd run build`. |
+| PowerShell chặn `npm.ps1` | Dùng `npm.cmd` như các lệnh trong hướng dẫn này. |
+| Vite báo phiên bản Node.js không phù hợp | Cài Node.js LTS đáp ứng yêu cầu, mở terminal mới rồi kiểm tra `node -v`. |
+
+## Thư mục làm việc chính
+
+| Thư mục | Nội dung |
+| --- | --- |
+| `routes/web.php` | Các đường dẫn web |
+| `resources/views` | Giao diện Blade |
+| `resources/css`, `resources/js` | CSS và JavaScript được Vite xử lý |
+| `app/Http/Controllers` | Controller xử lý yêu cầu |
+| `app/Models` | Model làm việc với database |
+| `database/migrations`, `database/seeders` | Thay đổi cấu trúc bảng và tạo dữ liệu mẫu |
+| `public` | Tài nguyên công khai |
+| `storage` | Log, cache và file do ứng dụng quản lý |
+
+## Tài liệu tham khảo
+
+- [Laravel 12 — Cài đặt](https://laravel.com/docs/12.x/installation)
+- [Laravel 12 — Database](https://laravel.com/docs/12.x/database)
+- [Laravel 12 — Vite](https://laravel.com/docs/12.x/vite)
+- [Composer — Cài đặt trên Windows](https://getcomposer.org/doc/00-intro.md#installation-windows)
